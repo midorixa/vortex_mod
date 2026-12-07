@@ -5,7 +5,6 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.input.Click;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
@@ -15,7 +14,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 
 /**
- * VORTEX-Hauptmenü im Design der Vorlage. Die vier Eigenen Schalter sind an
+ * VORTEX-Hauptmenü im Design der Vorlage. Die vier echten Schalter sind an
  * VortexModConfig gebunden; die übrigen Kacheln zeigen geplante Features.
  */
 public class VortexScreen extends Screen {
@@ -42,7 +41,7 @@ public class VortexScreen extends Screen {
         }
     }
 
-    /** Eine Kachel im Mod-Grid. real = true bedeutet: Schalter wirkt wirklich. */
+    /** Eine Kachel im Mod-Grid. real = true bedeutet: der Schalter wirkt wirklich. */
     private record Entry(String name, String desc, String source, int color, boolean real,
                          BooleanSupplier on, Runnable toggle) {
     }
@@ -67,14 +66,16 @@ public class VortexScreen extends Screen {
     public VortexScreen(Screen parent) {
         super(Text.literal("VORTEX MOD"));
         this.parent = parent;
-        entries.add(real("Item-Modifikation", "Items am Boden als 2D rendern", () -> config.enable,
-                () -> config.enable = !config.enable));
-        entries.add(real("Item-Schatten", "Schatten unter Items anzeigen", () -> config.castShadows,
-                () -> config.castShadows = !config.castShadows));
-        entries.add(real("Seiten rendern", "Seiten von Items sichtbar machen", () -> config.renderSidesOfItems,
-                () -> config.renderSidesOfItems = !config.renderSidesOfItems));
-        entries.add(real("3D-Modelle", "3D-Modelle beibehalten", () -> config.affect3DModels,
-                () -> config.affect3DModels = !config.affect3DModels));
+
+        entries.add(real("Item-Modifikation", "Items am Boden als 2D rendern",
+                () -> config.enable, () -> config.enable = !config.enable));
+        entries.add(real("Item-Schatten", "Schatten unter Items anzeigen",
+                () -> config.castShadows, () -> config.castShadows = !config.castShadows));
+        entries.add(real("Seiten rendern", "Seiten von Items sichtbar machen",
+                () -> config.renderSidesOfItems, () -> config.renderSidesOfItems = !config.renderSidesOfItems));
+        entries.add(real("3D-Modelle", "3D-Modelle beibehalten",
+                () -> config.affect3DModels, () -> config.affect3DModels = !config.affect3DModels));
+
         planned("Custom HUD & GUI Editor", "Move and resize every HUD element", "Modrinth: CustomHud", 0xFF2A2A2A);
         planned("Keystrokes & CPS Counter", "WASD, mouse inputs and clicks per second", "Modrinth: Keystrokes", 0xFF2E4A8A);
         planned("Scoreboard Customizer", "Size, position and colors of the scoreboard", "Modrinth: Scoreboard", 0xFF8A3B4A);
@@ -90,11 +91,10 @@ public class VortexScreen extends Screen {
     }
 
     private Entry real(String name, String desc, BooleanSupplier on, Runnable toggle) {
-        Entry e = new Entry(name, desc, "Vortex Mod", 0xFF4F8CFF, true, on, () -> {
+        return new Entry(name, desc, "Vortex Mod", 0xFF4F8CFF, true, on, () -> {
             toggle.run();
             VortexModConfig.save();
         });
-        return e;
     }
 
     private void planned(String name, String desc, String source, int color) {
@@ -121,6 +121,7 @@ public class VortexScreen extends Screen {
             config.globalScale = VortexModConfig.snap(v);
             VortexModConfig.save();
         }));
+
         int presetW = (cw - 4 * 6) / 5;
         for (int i = 0; i < PRESETS.length; i++) {
             final float p = PRESETS[i];
@@ -130,9 +131,11 @@ public class VortexScreen extends Screen {
                 VortexModConfig.save();
             }).dimensions(cx + i * (presetW + 6), py + 116, presetW, 20).build()));
         }
+
         sizeWidgets.add(this.addDrawableChild(ButtonWidget.builder(Text.literal("Individuelle Größen"),
                 b -> this.client.setScreen(new ItemSizesScreen(this)))
                 .dimensions(cx, py + 150, cw, 20).build()));
+
         updateVisibility();
     }
 
@@ -183,12 +186,12 @@ public class VortexScreen extends Screen {
             if (active) ctx.fill(px + 12, ty, px + SIDE_W - 12, ty + 30, Ui.CARD_BG);
             else if (hover) ctx.fill(px + 12, ty, px + SIDE_W - 12, ty + 30, 0x14FFFFFF);
             if (active) ctx.fill(px + 12, ty, px + 14, ty + 30, Ui.ACCENT);
-            ctx.drawBorder(px + 26, ty + 9, 12, 12, active ? Ui.ACCENT : Ui.MUTED);
+            Ui.border(ctx, px + 26, ty + 9, 12, 12, active ? Ui.ACCENT : Ui.MUTED);
             ctx.drawText(this.textRenderer, t2.label, px + 48, ty + 11, active ? Ui.TEXT : Ui.MUTED, false);
             ty += 36;
         }
 
-        // Fußzeile: Tasten
+        // Fußzeile
         ctx.drawText(this.textRenderer, "Right Ctrl", px + 24, y0 + ph - 22, Ui.MUTED, false);
         ctx.drawText(this.textRenderer, "ESC", px + SIDE_W - 42, y0 + ph - 22, Ui.MUTED, false);
 
@@ -204,21 +207,22 @@ public class VortexScreen extends Screen {
         } else if (tab == Tab.SIZE) {
             renderSize(ctx, cx, cw, y0);
         } else {
-            ctx.drawCenteredTextWithShadow(this.textRenderer, "Noch nicht verfügbar", px + SIDE_W + pw / 2 - SIDE_W / 2,
-                    y0 + ph / 2, Ui.MUTED);
+            ctx.drawCenteredTextWithShadow(this.textRenderer, "Noch nicht verfügbar",
+                    px + SIDE_W + pw / 2 - SIDE_W / 2, y0 + ph / 2, Ui.MUTED);
         }
 
         super.render(ctx, mouseX, mouseY, delta);
     }
 
     private void renderMods(DrawContext ctx, int mouseX, int mouseY, int cx, int cw, int y0) {
-        // Suchfeld-Rahmen und Chips
+        // Suchfeld-Hintergrund und Chips
         int sy = y0 + 72;
         ctx.fill(cx, sy, cx + cw - 110, sy + 22, Ui.CARD_BG);
         if (search.isEmpty()) ctx.drawText(this.textRenderer, "Search mods...", cx + 8, sy + 7, Ui.MUTED, false);
         String chip = activeCount() + " active";
-        int chipX = cx + cw - 170 - 6 - this.textRenderer.getWidth(chip) - 12;
-        ctx.fill(chipX, sy + 4, chipX + this.textRenderer.getWidth(chip) + 12, sy + 18, Ui.CHIP_BG);
+        int chipW = this.textRenderer.getWidth(chip) + 12;
+        int chipX = cx + cw - 170 - 6 - chipW;
+        ctx.fill(chipX, sy + 4, chipX + chipW, sy + 18, Ui.CHIP_BG);
         ctx.drawText(this.textRenderer, chip, chipX + 6, sy + 7, Ui.ACCENT, false);
         ctx.fill(cx + cw - 104, sy, cx + cw, sy + 22, Ui.CARD_BG);
         ctx.drawText(this.textRenderer, "HUD editor", cx + cw - 96, sy + 7, Ui.MUTED, false);
@@ -233,7 +237,7 @@ public class VortexScreen extends Screen {
             boolean hover = Ui.inside(mouseX, mouseY, x, y, cardW, CARD_H);
             boolean on = e.on().getAsBoolean();
             ctx.fill(x, y, x + cardW, y + CARD_H, hover ? Ui.CARD_HOVER : Ui.CARD_BG);
-            ctx.drawBorder(x, y, cardW, CARD_H, on ? Ui.ACCENT : Ui.BORDER);
+            Ui.border(ctx, x, y, cardW, CARD_H, on ? Ui.ACCENT : Ui.BORDER);
             ctx.fill(x + 10, y + 10, x + 30, y + 30, e.color());
             ctx.drawText(this.textRenderer, e.name().substring(0, 1), x + 16, y + 15, Ui.TEXT, false);
             if (e.real()) {
@@ -257,10 +261,10 @@ public class VortexScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
-        double mx = click.x();
-        double my = click.y();
+    public boolean mouseClicked(double mx, double my, int button) {
         int y0 = py;
+
+        // Kategorien
         int ty = y0 + 60;
         for (Tab t2 : Tab.values()) {
             if (Ui.inside(mx, my, px + 12, ty, SIDE_W - 24, 30)) {
@@ -270,10 +274,14 @@ public class VortexScreen extends Screen {
             }
             ty += 36;
         }
+
+        // Schließen (x oben rechts)
         if (Ui.inside(mx, my, px + pw - 30, y0 + 12, 20, 20)) {
             this.close();
             return true;
         }
+
+        // Kacheln anklicken (nur echte Schalter)
         if (tab == Tab.MODS) {
             int cx = px + SIDE_W + 20;
             int cw = pw - SIDE_W - 40;
@@ -289,18 +297,12 @@ public class VortexScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(click, doubled);
+
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override
     public boolean shouldPause() {
         return false;
     }
-    Java
-    
-static void border(DrawContext ctx, int x, int y, int w, int h, int color) {
-        ctx.fill(x, y, x + w, y + 1, color);
-        ctx.fill(x, y + h - 1, x + w, y + h, color);
-        ctx.fill(x, y, x + 1, y + h, color);
-        ctx.fill(x + w - 1, y, x + w, y + h, color);
-    }
+}
