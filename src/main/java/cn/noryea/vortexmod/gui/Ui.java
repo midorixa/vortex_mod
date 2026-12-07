@@ -40,4 +40,10 @@ final class Ui {
     static String percent(float scale) {
         return Math.round(scale * 100.0F) + "%";
     }
-}
+ java
+    static void border(DrawContext ctx, int x, int y, int w, int h, int color) {
+        ctx.fill(x, y, x + w, y + 1, color);
+        ctx.fill(x, y + h - 1, x + w, y + h, color);
+        ctx.fill(x, y, x + 1, y + h, color);
+        ctx.fill(x + w - 1, y, x + w, y + h, color);
+    }
